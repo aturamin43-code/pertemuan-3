@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKUNSMART – Accounting Adventure: Misi Laundry Ceria</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (Cartoon/Game Display) & Plus Jakarta Sans (Clean UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            800: '#1E293B',
+                            900: '#0F172A',
+                            950: '#090D16'
+                        },
+                        cream: {
+                            50: '#FDF8F2',
+                            100: '#F5EFE6',
+                            200: '#EAE0D2'
+                        },
+                        teal: {
+                            500: '#14B8A6',
+                            600: '#0D9488',
+                            700: '#0F766E'
+                        },
+                        amber: {
+                            400: '#FBBF24',
+                            500: '#F59E0B',
+                            600: '#D97706'
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Game Styles & Keyframe Animations */
+        body {
+            background-color: #FDF8F2;
+            color: #0F172A;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .game-shadow {
+            box-shadow: 0 6px 0 #0F172A;
+        }
+        .game-shadow-sm {
+            box-shadow: 0 4px 0 #0F172A;
+        }
+        .game-shadow-teal {
+            box-shadow: 0 5px 0 #0F766E;
+        }
+        .game-shadow-amber {
+            box-shadow: 0 5px 0 #B45309;
+        }
+        .game-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #0F172A;
+        }
+
+        /* Animations */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        @keyframes bounceGentle {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-6px) scale(1.03); }
+        }
+        @keyframes celebrateJump {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-14px) rotate(-4deg); }
+            50% { transform: translateY(0) rotate(0deg); }
+            75% { transform: translateY(-10px) rotate(4deg); }
+        }
+        @keyframes spinDrum {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.8)); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 14px rgba(245, 158, 11, 1)); transform: scale(1.08); }
+        }
+        @keyframes bubbleRise {
+            0% { transform: translateY(0) scale(0.8); opacity: 0.7; }
+            100% { transform: translateY(-45px) scale(1.2); opacity: 0; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .anim-float { animation: floatSlow 3.2s ease-in-out infinite; }
+        .anim-bounce { animation: bounceGentle 2s ease-in-out infinite; }
+        .anim-celebrate { animation: celebrateJump 0.9s ease-in-out infinite; }
+        .anim-spin-slow { transform-origin: center; animation: spinDrum 6s linear infinite; }
+        .anim-hotspot { animation: pulseGlow 2s ease-in-out infinite; cursor: pointer; }
+        .anim-shake { animation: shake 0.4s ease-in-out; }
+
+        .bubble-1 { animation: bubbleRise 3s ease-in infinite; }
+        .bubble-2 { animation: bubbleRise 4s ease-in 1.2s infinite; }
+        .bubble-3 { animation: bubbleRise 3.5s ease-in 2.1s infinite; }
+
+        /* Screen Transition */
+        .screen-panel {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .screen-hidden {
+            display: none !important;
+        }
+
+        /* Moving Mascot on Map */
+        #map-mascot-avatar {
+            transition: left 0.75s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #F5EFE6; }
+        ::-webkit-scrollbar-thumb { background: #0D9488; border-radius: 999px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans bg-cream-50 text-navy-900">
+
+    <!-- Celebration Fireworks & Confetti Canvas -->
+    <canvas id="celebration-canvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
+
+    <!-- TOP HUD BAR -->
+    <header class="sticky top-0 z-40 bg-navy-900 text-white border-b-4 border-teal-500 px-3 py-2.5 sm:px-6 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-amber-400 text-navy-900 flex items-center justify-center font-display font-bold text-xl border-2 border-white shadow">
+                    A$
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-bold text-base sm:text-lg tracking-wide text-amber-400 leading-tight">AKUNSMART</h1>
+                        <span class="hidden md:inline-block text-xs bg-teal-600 text-white px-2 py-0.5 rounded-full font-semibold">XI AKL • Pertemuan 3</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-cream-100 opacity-90">Accounting Adventure: Misi Laundry Ceria</p>
+                </div>
+            </div>
+
+            <!-- HUD Stats (Hidden on Intro, Visible during Mission) -->
+            <div id="hud-stats" class="hidden flex-1 max-w-xl mx-2 flex items-center justify-center gap-3 sm:gap-5">
+                <!-- Level Badge -->
+                <div class="bg-navy-800 border border-teal-500/50 rounded-xl px-3 py-1 text-center">
+                    <span class="block text-[10px] uppercase tracking-wider text-teal-400 font-bold">Level Misi</span>
+                    <span id="hud-level" class="font-display text-xs sm:text-sm font-bold text-white">Lv.1 Eksplorasi</span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="flex-1 min-w-[110px]">
+                    <div class="flex justify-between text-[11px] font-bold mb-1">
+                        <span class="text-cream-100">Dokumen Selesai</span>
+                        <span id="hud-progress-text" class="text-amber-400">0 / 5</span>
+                    </div>
+                    <div class="w-full h-3 bg-navy-800 rounded-full overflow-hidden border border-white/20 p-0.5">
+                        <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-teal-400 to-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Score -->
+                <div class="bg-amber-400 text-navy-900 rounded-xl px-3 py-1 font-display font-bold flex items-center gap-1.5 border-2 border-white">
+                    <span class="text-sm">⭐</span>
+                    <div>
+                        <span class="block text-[9px] uppercase leading-none opacity-80">Skor</span>
+                        <span id="hud-score" class="text-sm sm:text-base leading-none">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2">
+                <button id="btn-open-journal-modal" onclick="openJournalModal()" class="hidden game-btn bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl border-2 border-white flex items-center gap-1.5 transition">
+                    <span>📒</span>
+                    <span class="hidden sm:inline">Buku Jurnal</span>
+                    <span id="journal-count-badge" class="bg-amber-400 text-navy-900 text-xs font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+                </button>
+                <button id="btn-sound-toggle" onclick="toggleSound()" title="Suara Efek Game" class="game-btn bg-navy-800 hover:bg-navy-700 text-amber-400 p-2 rounded-xl border-2 border-teal-500/60 text-base transition">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN GAME CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 1: MULAI PETUALANGAN (INTRO & BRIEFING)            -->
+        <!-- ========================================================= -->
+        <section id="screen-intro" class="screen-panel">
+            <div class="bg-white rounded-3xl border-4 border-navy-900 game-shadow overflow-hidden">
+                <!-- Cartoon Storefront Banner SVG -->
+                <div class="relative bg-gradient-to-b from-teal-600 via-teal-500 to-cream-100 pt-6 pb-4 px-4 sm:px-8 border-b-4 border-navy-900">
+                    <!-- Decorative Clouds -->
+                    <div class="flex justify-between items-start opacity-90 pointer-events-none">
+                        <div class="bg-white/80 px-4 py-1.5 rounded-full text-xs font-bold text-navy-900 border-2 border-navy-900">
+                            📅 Akhir Periode: 31 Desember
+                        </div>
+                        <div class="bg-amber-400 px-4 py-1.5 rounded-full text-xs font-extrabold text-navy-900 border-2 border-navy-900">
+                            🎯 Misi Jurnal Penyesuaian
+                        </div>
+                    </div>
+
+                    <!-- Storefront Cartoon Illustration -->
+                    <div class="max-w-3xl mx-auto mt-3">
+                        <svg viewBox="0 0 800 260" class="w-full h-auto drop-shadow-md">
+                            <!-- Sky & Ground -->
+                            <rect x="20" y="225" width="760" height="24" rx="12" fill="#0F172A"/>
+                            <rect x="40" y="218" width="720" height="14" rx="7" fill="#CBD5E1"/>
+
+                            <!-- Laundry Ceria Building -->
+                            <rect x="150" y="65" width="500" height="155" rx="16" fill="#FDF8F2" stroke="#0F172A" stroke-width="5"/>
+                            <!-- Striped Awning -->
+                            <path d="M135 72 L665 72 L680 105 L120 105 Z" fill="#F59E0B" stroke="#0F172A" stroke-width="4"/>
+                            <rect x="175" y="72" width="55" height="33" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+                            <rect x="285" y="72" width="55" height="33" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+                            <rect x="395" y="72" width="55" height="33" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+                            <rect x="505" y="72" width="55" height="33" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+
+                            <!-- Signboard -->
+                            <rect x="245" y="14" width="310" height="52" rx="14" fill="#0F172A" stroke="#FBBF24" stroke-width="4"/>
+                            <text x="400" y="47" text-anchor="middle" fill="#FBBF24" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" letter-spacing="1.5">LAUNDRY CERIA</text>
+
+                            <!-- Glass Door -->
+                            <rect x="355" y="122" width="90" height="98" rx="8" fill="#BAE6FD" stroke="#0F172A" stroke-width="4"/>
+                            <line x1="400" y1="122" x2="400" y2="220" stroke="#0F172A" stroke-width="3"/>
+                            <circle cx="390" cy="172" r="4" fill="#F59E0B"/>
+                            <circle cx="410" cy="172" r="4" fill="#F59E0B"/>
+
+                            <!-- Left Window & Washing Machine -->
+                            <rect x="180" y="122" width="145" height="75" rx="10" fill="#E0F2FE" stroke="#0F172A" stroke-width="4"/>
+                            <rect x="200" y="135" width="46" height="56" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+                            <circle cx="223" cy="166" r="14" fill="#14B8A6" stroke="#0F172A" stroke-width="3" class="anim-spin-slow"/>
+                            <rect x="258" y="135" width="46" height="56" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+                            <circle cx="281" cy="166" r="14" fill="#38BDF8" stroke="#0F172A" stroke-width="3" class="anim-spin-slow"/>
+
+                            <!-- Right Window & Detergent Shelf -->
+                            <rect x="475" y="122" width="145" height="75" rx="10" fill="#E0F2FE" stroke="#0F172A" stroke-width="4"/>
+                            <line x1="485" y1="160" x2="610" y2="160" stroke="#0F172A" stroke-width="3"/>
+                            <rect x="495" y="134" width="22" height="26" rx="4" fill="#F59E0B" stroke="#0F172A" stroke-width="2.5"/>
+                            <rect x="526" y="134" width="22" height="26" rx="4" fill="#14B8A6" stroke="#0F172A" stroke-width="2.5"/>
+                            <rect x="557" y="134" width="26" height="26" rx="4" fill="#EC4899" stroke="#0F172A" stroke-width="2.5"/>
+
+                            <!-- Floating Soap Bubbles -->
+                            <circle cx="115" cy="160" r="12" fill="#FFFFFF" fill-opacity="0.8" stroke="#0D9488" stroke-width="2" class="bubble-1"/>
+                            <circle cx="95" cy="130" r="8" fill="#FFFFFF" fill-opacity="0.8" stroke="#0D9488" stroke-width="2" class="bubble-2"/>
+                            <circle cx="695" cy="155" r="14" fill="#FFFFFF" fill-opacity="0.8" stroke="#0D9488" stroke-width="2" class="bubble-3"/>
+                            <circle cx="715" cy="120" r="9" fill="#FFFFFF" fill-opacity="0.8" stroke="#0D9488" stroke-width="2" class="bubble-1"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Mascots Welcome & Mission Briefing -->
+                <div class="p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-cream-50">
+                    <!-- Mascots Duo Illustration -->
+                    <div class="lg:col-span-5 flex justify-center items-end gap-3">
+                        <div id="intro-raka" class="w-36 sm:w-44 anim-float"></div>
+                        <div id="intro-nadya" class="w-36 sm:w-44 anim-bounce"></div>
+                    </div>
+
+                    <!-- Dialogue & Start Form -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-white border-4 border-navy-900 rounded-2xl p-5 relative game-shadow-sm">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="bg-teal-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Raka & Nadya (Senior AKL)</span>
+                                <span class="text-xs font-semibold text-amber-600">💬 Briefing Misi</span>
+                            </div>
+                            <p id="intro-dialogue-text" class="text-sm sm:text-base text-navy-900 leading-relaxed font-medium">
+                                "Halo rekan baru! Selamat datang di <strong class="text-teal-700">Laundry Ceria</strong>! Hari ini adalah akhir periode akuntansi. Sebagai staf akuntansi junior, tugasmu adalah menjelajahi 5 area laundry, mengumpulkan bukti transaksi akhir bulan, dan mencatatnya ke dalam <strong class="text-amber-600">Jurnal Penyesuaian</strong>!"
+                            </p>
+                        </div>
+
+                        <!-- Mission Steps Preview -->
+                        <div class="grid grid-cols-3 gap-2.5 text-center">
+                            <div class="bg-cream-100 border-2 border-navy-900 rounded-xl p-2.5">
+                                <div class="text-xl mb-1">🔍</div>
+                                <div class="font-display font-bold text-xs sm:text-sm text-navy-900">1. Jelajahi Toko</div>
+                                <div class="text-[11px] text-navy-800/80">Temukan 5 dokumen</div>
+                            </div>
+                            <div class="bg-cream-100 border-2 border-navy-900 rounded-xl p-2.5">
+                                <div class="text-xl mb-1">📒</div>
+                                <div class="font-display font-bold text-xs sm:text-sm text-navy-900">2. Lab Jurnal</div>
+                                <div class="text-[11px] text-navy-800/80">Analisis & catat akun</div>
+                            </div>
+                            <div class="bg-cream-100 border-2 border-navy-900 rounded-xl p-2.5">
+                                <div class="text-xl mb-1">🏆</div>
+                                <div class="font-display font-bold text-xs sm:text-sm text-navy-900">3. Raih Lencana</div>
+                                <div class="text-[11px] text-navy-800/80">Sertifikat Akuntan</div>
+                            </div>
+                        </div>
+
+                        <!-- Student Name Input & Start CTA -->
+                        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                            <div class="flex-1">
+                                <label for="player-name-input" class="block text-xs font-bold text-navy-900 mb-1">Nama Staf Akuntansi (Siswa):</label>
+                                <input id="player-name-input" type="text" maxlength="28" placeholder="Masukkan namamu (misal: Budi XI AKL 1)" class="w-full px-4 py-3 rounded-xl border-3 border-navy-900 bg-white font-semibold text-navy-900 focus:outline-none focus:ring-4 focus:ring-teal-500/30">
+                            </div>
+                            <div class="sm:self-end">
+                                <button onclick="startAdventure()" class="w-full sm:w-auto game-btn bg-amber-400 hover:bg-amber-300 text-navy-900 font-display font-bold text-base sm:text-lg px-7 py-3 rounded-xl border-3 border-navy-900 game-shadow flex items-center justify-center gap-2 transition cursor-pointer">
+                                    <span>🚀 Mulai Petualangan!</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 2: JELAJAHI LAUNDRY (INTERACTIVE 2D ROOM MAP)      -->
+        <!-- ========================================================= -->
+        <section id="screen-map" class="screen-panel screen-hidden space-y-4">
+            <!-- Top Mascot Guidance Banner -->
+            <div class="bg-white border-4 border-navy-900 rounded-2xl p-3.5 sm:p-4 game-shadow-sm flex flex-col sm:flex-row items-center gap-4">
+                <div id="map-guide-mascot" class="w-16 h-16 sm:w-20 sm:h-20 shrink-0"></div>
+                <div class="flex-1 text-center sm:text-left">
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+                        <span class="bg-navy-900 text-amber-400 text-xs font-bold px-2.5 py-0.5 rounded-full">Peta Ruangan Laundry Ceria</span>
+                        <span id="map-player-greeting" class="text-xs font-bold text-teal-700">Staf: Siswa AKL</span>
+                    </div>
+                    <p id="map-dialogue-text" class="text-sm sm:text-base font-semibold text-navy-900">
+                        Klik salah satu <span class="text-amber-600 font-extrabold">area bercahaya</span> di dalam Laundry Ceria untuk memeriksa dokumen transaksi yang ditemukan!
+                    </p>
+                </div>
+                <div id="map-complete-cta" class="hidden shrink-0">
+                    <button onclick="showFinalReport()" class="game-btn bg-teal-600 hover:bg-teal-500 text-white font-display font-bold px-5 py-3 rounded-xl border-3 border-navy-900 game-shadow-sm animate-bounce">
+                        🎉 Lihat Hasil Akhir Misi!
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive 2D Cartoon Laundry Room Floorplan -->
+            <div class="relative bg-white border-4 border-navy-900 rounded-3xl game-shadow overflow-hidden">
+                <div class="relative w-full aspect-[16/10] sm:aspect-[16/8.5] bg-cream-100 overflow-hidden">
+                    <!-- Detailed 2D Cartoon Room Vector Background -->
+                    <svg viewBox="0 0 1000 540" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+                        <!-- Floor & Wall -->
+                        <rect x="0" y="0" width="1000" height="210" fill="#E0F2FE"/>
+                        <rect x="0" y="210" width="1000" height="330" fill="#FDF8F2"/>
+                        <!-- Floor Tiles Pattern -->
+                        <g stroke="#EAE0D2" stroke-width="2">
+                            <line x1="0" y1="275" x2="1000" y2="275"/>
+                            <line x1="0" y1="340" x2="1000" y2="340"/>
+                            <line x1="0" y1="405" x2="1000" y2="405"/>
+                            <line x1="0" y1="470" x2="1000" y2="470"/>
+                            <line x1="200" y1="210" x2="200" y2="540"/>
+                            <line x1="400" y1="210" x2="400" y2="540"/>
+                            <line x1="600" y1="210" x2="600" y2="540"/>
+                            <line x1="800" y1="210" x2="800" y2="540"/>
+                        </g>
+                        <!-- Wall Divider -->
+                        <rect x="0" y="202" width="1000" height="14" fill="#0F172A"/>
+
+                        <!-- AREA 1: RAK DETERJEN (Top Left) -->
+                        <g id="svg-area-1">
+                            <rect x="45" y="45" width="185" height="175" rx="10" fill="#F59E0B" stroke="#0F172A" stroke-width="4"/>
+                            <rect x="57" y="57" width="161" height="151" rx="6" fill="#FEF3C7"/>
+                            <line x1="57" y1="107" x2="218" y2="107" stroke="#0F172A" stroke-width="4"/>
+                            <line x1="57" y1="157" x2="218" y2="157" stroke="#0F172A" stroke-width="4"/>
+                            <!-- Detergent Bottles -->
+                            <rect x="72" y="70" width="26" height="35" rx="5" fill="#14B8A6" stroke="#0F172A" stroke-width="2.5"/>
+                            <rect x="108" y="68" width="30" height="37" rx="5" fill="#EC4899" stroke="#0F172A" stroke-width="2.5"/>
+                            <rect x="148" y="72" width="26" height="33" rx="5" fill="#3B82F6" stroke="#0F172A" stroke-width="2.5"/>
+                            <rect x="75" y="120" width="34" height="35" rx="5" fill="#F59E0B" stroke="#0F172A" stroke-width="2.5"/>
+                            <rect x="120" y="122" width="28" height="33" rx="5" fill="#10B981" stroke="#0F172A" stroke-width="2.5"/>
+                            <rect x="160" y="118" width="36" height="37" rx="5" fill="#6366F1" stroke="#0F172A" stroke-width="2.5"/>
+                        </g>
+
+                        <!-- AREA 3: MESIN CUCI & PENGERING (Top Center) -->
+                        <g id="svg-area-3">
+                            <!-- Machine 1 -->
+                            <rect x="330" y="85" width="105" height="135" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="4"/>
+                            <rect x="342" y="95" width="81" height="20" rx="4" fill="#1E293B"/>
+                            <circle cx="408" cy="105" r="5" fill="#FBBF24"/>
+                            <circle cx="382" cy="162" r="32" fill="#0D9488" stroke="#0F172A" stroke-width="4"/>
+                            <circle cx="382" cy="162" r="21" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>
+                            <!-- Machine 2 -->
+                            <rect x="450" y="85" width="105" height="135" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="4"/>
+                            <rect x="462" y="95" width="81" height="20" rx="4" fill="#1E293B"/>
+                            <circle cx="528" cy="105" r="5" fill="#14B8A6"/>
+                            <circle cx="502" cy="162" r="32" fill="#F59E0B" stroke="#0F172A" stroke-width="4"/>
+                            <circle cx="502" cy="162" r="21" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>
+                            <!-- Clothes Basket -->
+                            <path d="M570 165 L625 165 L615 220 L580 220 Z" fill="#FBBF24" stroke="#0F172A" stroke-width="3.5"/>
+                        </g>
+
+                        <!-- AREA 2: RUANG ADMINISTRASI & ARSIP (Top Right) -->
+                        <g id="svg-area-2">
+                            <rect x="715" y="30" width="255" height="190" rx="12" fill="#F1F5F9" stroke="#0F172A" stroke-width="4"/>
+                            <rect x="735" y="45" width="95" height="155" rx="6" fill="#0F172A"/>
+                            <!-- Folders -->
+                            <rect x="746" y="60" width="16" height="42" fill="#14B8A6"/>
+                            <rect x="766" y="60" width="16" height="42" fill="#FBBF24"/>
+                            <rect x="786" y="60" width="16" height="42" fill="#F87171"/>
+                            <rect x="746" y="120" width="16" height="42" fill="#38BDF8"/>
+                            <rect x="766" y="120" width="16" height="42" fill="#A78BFA"/>
+                            <!-- Wall Certificate / Contract Frame -->
+                            <rect x="855" y="55" width="90" height="70" rx="6" fill="#FFFFFF" stroke="#0D9488" stroke-width="4"/>
+                            <line x1="870" y1="75" x2="930" y2="75" stroke="#0F172A" stroke-width="3"/>
+                            <line x1="870" y1="90" x2="920" y2="90" stroke="#64748B" stroke-width="2.5"/>
+                            <circle cx="920" cy="108" r="8" fill="#F59E0B"/>
+                        </g>
+
+                        <!-- AREA 4: MEJA KASIR & LAYANAN PELANGGAN (Bottom Left) -->
+                        <g id="svg-area-4">
+                            <rect x="65" y="330" width="260" height="115" rx="14" fill="#0D9488" stroke="#0F172A" stroke-width="4"/>
+                            <rect x="55" y="318" width="280" height="22" rx="8" fill="#FBBF24" stroke="#0F172A" stroke-width="4"/>
+                            <!-- POS Cash Register -->
+                            <rect x="105" y="272" width="68" height="46" rx="6" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+                            <rect x="115" y="280" width="48" height="24" rx="3" fill="#38BDF8"/>
+                            <!-- Folded Laundry Stack -->
+                            <rect x="215" y="296" width="75" height="11" rx="5" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+                            <rect x="220" y="285" width="65" height="11" rx="5" fill="#FDE68A" stroke="#0F172A" stroke-width="2.5"/>
+                            <rect x="225" y="274" width="55" height="11" rx="5" fill="#A7F3D0" stroke="#0F172A" stroke-width="2.5"/>
+                        </g>
+
+                        <!-- AREA 5: MEJA KERJA STAF & ABSENSI (Bottom Right) -->
+                        <g id="svg-area-5">
+                            <rect x="650" y="335" width="265" height="110" rx="12" fill="#854D0E" stroke="#0F172A" stroke-width="4"/>
+                            <rect x="640" y="322" width="285" height="20" rx="7" fill="#D97706" stroke="#0F172A" stroke-width="4"/>
+                            <!-- Laptop & Attendance Ledger -->
+                            <path d="M700 322 L715 282 L775 282 L765 322 Z" fill="#334155" stroke="#0F172A" stroke-width="3"/>
+                            <rect x="805" y="302" width="65" height="20" rx="3" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+                            <!-- Chair -->
+                            <rect x="745" y="425" width="75" height="45" rx="12" fill="#1E293B" stroke="#0F172A" stroke-width="3.5"/>
+                        </g>
+                    </svg>
+
+                    <!-- Moving Student Mascot Character on Map -->
+                    <div id="map-mascot-avatar" class="absolute w-14 h-14 sm:w-20 sm:h-20 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-20 drop-shadow-lg" style="left: 50%; top: 62%;">
+                        <!-- Filled via JS -->
+                    </div>
+
+                    <!-- INTERACTIVE HOTSPOT BUTTONS (5 AREAS) -->
+                    <div id="hotspots-container" class="absolute inset-0 z-10">
+                        <!-- Rendered dynamically by JS -->
+                    </div>
+                </div>
+
+                <!-- Bottom Quick Area Selector Cards (Mobile & Desktop Friendly) -->
+                <div class="bg-navy-900 p-3 sm:p-4 border-t-4 border-navy-900">
+                    <div class="text-xs font-bold text-amber-400 mb-2 flex items-center justify-between">
+                        <span>📍 Daftar Area Pemeriksaan Laundry Ceria (Klik untuk Menuju Lokasi):</span>
+                        <span class="text-cream-100 font-normal hidden sm:inline">5 Bukti Transaksi Akhir Bulan</span>
+                    </div>
+                    <div id="area-cards-bar" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        <!-- Rendered dynamically by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 3 & 4: PERIKSA DOKUMEN & LABORATORIUM JURNAL       -->
+        <!-- ========================================================= -->
+        <section id="screen-lab" class="screen-panel screen-hidden space-y-4">
+            <!-- Top Navigation Breadcrumb -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <button onclick="returnToMap()" class="game-btn bg-white hover:bg-cream-100 text-navy-900 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl border-3 border-navy-900 game-shadow-sm flex items-center gap-2 cursor-pointer">
+                    <span>⬅️ Kembali ke Denah Laundry</span>
+                </button>
+                <div class="bg-navy-900 text-white px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-teal-500">
+                    🧪 Laboratorium Jurnal Penyesuaian • <span id="lab-doc-badge" class="text-amber-400">Dokumen #1</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- LEFT COLUMN (5 cols): DOCUMENT VIEWER & MASCOT HELPER -->
+                <div class="lg:col-span-5 space-y-4">
+                    <!-- Accounting Evidence Document Card -->
+                    <div class="bg-white border-4 border-navy-900 rounded-3xl p-4 sm:p-5 game-shadow relative overflow-hidden">
+                        <!-- Stamp -->
+                        <div class="absolute top-3 right-3 rotate-6 border-2 border-teal-600 text-teal-700 font-display font-bold text-[10px] sm:text-xs px-2.5 py-1 rounded-lg bg-teal-50/90">
+                            BUKTI MEMORIAL • AKL
+                        </div>
+
+                        <div class="flex items-center gap-2 text-xs font-bold text-amber-600 uppercase tracking-wider mb-1">
+                            <span id="doc-area-icon">🧴</span>
+                            <span id="doc-area-name">Rak Deterjen & Perlengkapan</span>
+                        </div>
+                        <h2 id="doc-title" class="font-display font-bold text-lg sm:text-xl text-navy-900 mb-3">
+                            Memo Pemakaian Perlengkapan
+                        </h2>
+
+                        <!-- Custom Case Illustration Box -->
+                        <div id="doc-illustration-box" class="bg-cream-50 border-3 border-navy-900 rounded-2xl p-3 mb-3 flex items-center justify-center">
+                            <!-- SVG injected by JS -->
+                        </div>
+
+                        <!-- Official Transaction Memo Paper -->
+                        <div class="bg-cream-100 border-2 border-dashed border-navy-900 rounded-2xl p-4 space-y-2">
+                            <div class="flex justify-between text-[11px] font-bold text-navy-800/70 border-b border-navy-900/15 pb-1">
+                                <span>LAUNDRY CERIA</span>
+                                <span id="doc-number">No: BM-01/XII</span>
+                            </div>
+                            <p class="text-xs font-bold text-teal-700">Keterangan Data Penyesuaian (31 Des):</p>
+                            <p id="doc-transaction-text" class="text-base sm:text-lg font-extrabold text-navy-900 bg-white p-3 rounded-xl border-2 border-navy-900">
+                                "Deterjen terpakai Rp1.000.000."
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Mascot Feedback & Hint Box -->
+                    <div id="mascot-feedback-card" class="bg-white border-4 border-navy-900 rounded-3xl p-4 game-shadow-sm flex items-start gap-3.5 transition-all">
+                        <div id="lab-mascot-avatar" class="w-20 h-20 shrink-0 anim-float"></div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span id="lab-mascot-name" class="bg-teal-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-lg">Nadya</span>
+                                <span id="lab-mascot-mood" class="text-xs font-bold text-navy-800/70">Siap Membantu!</span>
+                            </div>
+                            <p id="lab-mascot-message" class="text-xs sm:text-sm text-navy-900 font-medium leading-relaxed">
+                                Perhatikan jenis penyesuaian dan tentukan pasangan <strong class="text-teal-700">Akun Debit</strong> serta <strong class="text-amber-600">Akun Kredit</strong> beserta nominalnya ya!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN (7 cols): JOURNAL LABORATORY FORM -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div id="journal-form-card" class="bg-white border-4 border-navy-900 rounded-3xl p-5 sm:p-6 game-shadow">
+                        <div class="flex items-center justify-between border-b-3 border-cream-200 pb-3 mb-4">
+                            <div>
+                                <h3 class="font-display font-bold text-lg sm:text-xl text-navy-900">✍️ Lembar Kerja Jurnal Penyesuaian</h3>
+                                <p class="text-xs text-navy-800/80">Pilih jenis penyesuaian, akun debit, akun kredit, dan isi nominal rupiah.</p>
+                            </div>
+                            <span class="bg-amber-400 text-navy-900 font-display font-bold text-xs px-3 py-1 rounded-xl border-2 border-navy-900">
+                                +20 Poin
+                            </span>
+                        </div>
+
+                        <form id="journal-entry-form" onsubmit="submitJournalEntry(event)" class="space-y-4">
+                            <!-- Step 1: Jenis Penyesuaian -->
+                            <div class="bg-cream-50 p-3.5 rounded-2xl border-2 border-navy-900">
+                                <label for="input-adj-type" class="block text-xs font-extrabold uppercase tracking-wide text-navy-900 mb-1.5">
+                                    1. Jenis Transaksi Penyesuaian
+                                </label>
+                                <select id="input-adj-type" class="w-full p-3 rounded-xl border-2 border-navy-900 bg-white font-bold text-sm text-navy-900 focus:outline-none focus:ring-4 focus:ring-teal-500/30">
+                                    <option value="">-- Pilih Jenis Penyesuaian --</option>
+                                    <option value="Pemakaian Perlengkapan">Pemakaian Perlengkapan</option>
+                                    <option value="Beban Dibayar di Muka">Beban Dibayar di Muka</option>
+                                    <option value="Penyusutan Aset Tetap">Penyusutan Aset Tetap</option>
+                                    <option value="Pendapatan yang Masih Harus Diterima">Pendapatan yang Masih Harus Diterima</option>
+                                    <option value="Beban yang Masih Harus Dibayar">Beban yang Masih Harus Dibayar</option>
+                                </select>
+                            </div>
+
+                            <!-- Step 2: DEBIT Entry -->
+                            <div class="bg-teal-50/70 p-4 rounded-2xl border-2 border-teal-700 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="bg-teal-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg">2. POSISI DEBIT (D)</span>
+                                    <span class="text-[11px] font-bold text-teal-800">Akun yang bertambah di sisi Debit</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                                    <div class="sm:col-span-7">
+                                        <label for="input-debit-account" class="block text-xs font-bold text-navy-900 mb-1">Akun Debit</label>
+                                        <select id="input-debit-account" class="w-full p-2.5 rounded-xl border-2 border-navy-900 bg-white font-semibold text-sm text-navy-900">
+                                            <option value="">-- Pilih Akun Debit --</option>
+                                        </select>
+                                    </div>
+                                    <div class="sm:col-span-5">
+                                        <label for="input-debit-amount" class="block text-xs font-bold text-navy-900 mb-1">Nominal Debit (Rp)</label>
+                                        <input id="input-debit-amount" type="text" inputmode="numeric" placeholder="Contoh: 1.000.000" oninput="formatRupiahInput(this)" class="w-full p-2.5 rounded-xl border-2 border-navy-900 bg-white font-extrabold text-sm text-navy-900 text-right">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 3: KREDIT Entry -->
+                            <div class="bg-amber-50/80 p-4 rounded-2xl border-2 border-amber-600 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="bg-amber-500 text-navy-900 text-xs font-extrabold px-2.5 py-1 rounded-lg">3. POSISI KREDIT (K)</span>
+                                    <span class="text-[11px] font-bold text-amber-800">Akun pasangan di sisi Kredit</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                                    <div class="sm:col-span-7">
+                                        <label for="input-credit-account" class="block text-xs font-bold text-navy-900 mb-1">Akun Kredit</label>
+                                        <select id="input-credit-account" class="w-full p-2.5 rounded-xl border-2 border-navy-900 bg-white font-semibold text-sm text-navy-900">
+                                            <option value="">-- Pilih Akun Kredit --</option>
+                                        </select>
+                                    </div>
+                                    <div class="sm:col-span-5">
+                                        <label for="input-credit-amount" class="block text-xs font-bold text-navy-900 mb-1">Nominal Kredit (Rp)</label>
+                                        <input id="input-credit-amount" type="text" inputmode="numeric" placeholder="Contoh: 1.000.000" oninput="formatRupiahInput(this)" class="w-full p-2.5 rounded-xl border-2 border-navy-900 bg-white font-extrabold text-sm text-navy-900 text-right">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit & Hint Buttons -->
+                            <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                                <button type="button" onclick="requestManualHint()" class="game-btn bg-cream-100 hover:bg-cream-200 text-navy-900 font-bold text-xs sm:text-sm px-4 py-3 rounded-xl border-3 border-navy-900 flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <span>💡 Minta Petunjuk</span>
+                                </button>
+                                <button id="btn-submit-journal" type="submit" class="flex-1 game-btn bg-teal-600 hover:bg-teal-500 text-white font-display font-bold text-base px-6 py-3 rounded-xl border-3 border-navy-900 game-shadow flex items-center justify-center gap-2 cursor-pointer">
+                                    <span>✅ Catat ke Jurnal Penyesuaian</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Mini Live Preview of Recorded Journal Entries -->
+                    <div class="bg-navy-900 text-white rounded-2xl p-4 border-3 border-navy-900">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-amber-400">📋 Jurnal Penyesuaian Tercatat (<span id="mini-journal-count">0</span>/5)</span>
+                            <button onclick="openJournalModal()" class="text-xs underline text-teal-400 hover:text-teal-300 font-semibold cursor-pointer">Perbesar Tabel</button>
+                        </div>
+                        <div id="mini-journal-list" class="text-xs text-cream-100/80 space-y-1.5 max-h-32 overflow-y-auto">
+                            <p class="italic text-cream-100/60">Belum ada ayat jurnal penyesuaian yang dicatat.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 5: SELESAIKAN MISI (REPORT, SCORE, BADGES & REVIEW)-->
+        <!-- ========================================================= -->
+        <section id="screen-complete" class="screen-panel screen-hidden space-y-6">
+            <!-- Hero Award Banner -->
+            <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-teal-900 text-white rounded-3xl border-4 border-navy-900 game-shadow p-6 sm:p-8 text-center relative overflow-hidden">
+                <!-- Decorative Stars -->
+                <div class="flex justify-center gap-3 text-3xl sm:text-4xl mb-2">
+                    <span class="anim-bounce">⭐</span>
+                    <span class="anim-celebrate text-4xl sm:text-5xl">🏆</span>
+                    <span class="anim-bounce">⭐</span>
+                </div>
+
+                <span class="inline-block bg-amber-400 text-navy-900 font-display font-bold text-xs sm:text-sm px-4 py-1 rounded-full border-2 border-white mb-3">
+                    MISI AKUNTANSI AKHIR BULAN SELESAI!
+                </span>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-white mb-2">
+                    Selamat, <span id="final-player-name" class="text-amber-400">Staf Akuntansi</span>!
+                </h2>
+                <p class="text-sm sm:text-base text-cream-100 max-w-2xl mx-auto mb-6">
+                    Kamu telah berhasil menelusuri seluruh area <strong>Laundry Ceria</strong> dan menyelesaikan penyusunan <strong>Jurnal Penyesuaian</strong> dengan akurat!
+                </p>
+
+                <!-- Mascots Celebrating & Score Card -->
+                <div class="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 items-center bg-white/10 backdrop-blur-sm rounded-2xl p-4 border-2 border-teal-400/50">
+                    <div id="final-raka" class="w-28 h-28 mx-auto anim-celebrate"></div>
+
+                    <div class="bg-cream-50 text-navy-900 rounded-2xl p-4 border-3 border-navy-900">
+                        <div class="text-xs font-extrabold uppercase text-teal-700">Skor Akhir Misi</div>
+                        <div id="final-score-value" class="font-display font-bold text-4xl sm:text-5xl text-navy-900 my-1">100</div>
+                        <div id="final-rank-label" class="text-xs font-bold bg-amber-400 text-navy-900 px-2.5 py-0.5 rounded-full inline-block">
+                            Akuntan Muda Teladan
+                        </div>
+                    </div>
+
+                    <div id="final-nadya" class="w-28 h-28 mx-auto anim-celebrate"></div>
+                </div>
+
+                <!-- Earned Badges -->
+                <div class="mt-6">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-teal-300 mb-3">🎖️ Lencana Pencapaian yang Diraih</h3>
+                    <div id="final-badges-container" class="flex flex-wrap justify-center gap-3">
+                        <!-- Badges injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complete General Journal Recap Table -->
+            <div class="bg-white rounded-3xl border-4 border-navy-900 game-shadow p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-display font-bold text-xl text-navy-900">📒 Jurnal Penyesuaian – Laundry Ceria</h3>
+                        <p class="text-xs text-navy-800/70">Periode Berakhir 31 Desember (Halaman: 01)</p>
+                    </div>
+                    <span class="bg-teal-100 text-teal-800 border border-teal-600 text-xs font-extrabold px-3 py-1 rounded-xl">
+                        Status: SEIMBANG (BALANCE)
+                    </span>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border-2 border-navy-900">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-navy-900 text-white">
+                                <th class="p-3 border-r border-white/20">Tanggal</th>
+                                <th class="p-3 border-r border-white/20">Keterangan / Nama Akun</th>
+                                <th class="p-3 border-r border-white/20 text-center">Ref</th>
+                                <th class="p-3 border-r border-white/20 text-right">Debit (Rp)</th>
+                                <th class="p-3 text-right">Kredit (Rp)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="final-journal-tbody" class="divide-y divide-navy-900/15 bg-cream-50">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-amber-400 text-navy-900 font-extrabold border-t-3 border-navy-900">
+                                <td colspan="3" class="p-3 text-right uppercase">Total Jurnal Penyesuaian</td>
+                                <td class="p-3 text-right">Rp5.750.000</td>
+                                <td class="p-3 text-right">Rp5.750.000</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pembahasan Ringkas Setiap Transaksi -->
+            <div class="bg-white rounded-3xl border-4 border-navy-900 game-shadow p-5 sm:p-6">
+                <h3 class="font-display font-bold text-xl text-navy-900 mb-1">💡 Pembahasan Kunci Jawaban (Pertemuan 3)</h3>
+                <p class="text-xs text-navy-800/75 mb-4">Evaluasi pemahaman analisis debit dan kredit dari kelima transaksi penyesuaian Laundry Ceria:</p>
+                <div id="final-explanations-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    <!-- Explanations injected by JS -->
+                </div>
+            </div>
+
+            <!-- Replay Button -->
+            <div class="text-center pb-6">
+                <button onclick="resetGame()" class="game-btn bg-amber-400 hover:bg-amber-300 text-navy-900 font-display font-bold text-lg px-8 py-4 rounded-2xl border-4 border-navy-900 game-shadow inline-flex items-center gap-2.5 cursor-pointer">
+                    <span>🔄 Ulangi Petualangan Misi</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: BUKU JURNAL SEMENTARA -->
+    <div id="journal-modal" class="fixed inset-0 bg-navy-950/70 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-navy-900 rounded-3xl max-w-3xl w-full p-5 sm:p-6 game-shadow max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between border-b-2 border-cream-200 pb-3 mb-3">
+                <h3 class="font-display font-bold text-lg sm:text-xl text-navy-900">📒 Buku Jurnal Penyesuaian Sementara</h3>
+                <button onclick="closeJournalModal()" class="bg-cream-100 hover:bg-amber-400 text-navy-900 font-bold w-9 h-9 rounded-xl border-2 border-navy-900 cursor-pointer">✕</button>
+            </div>
+            <div class="overflow-y-auto flex-1 rounded-xl border-2 border-navy-900">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead class="bg-navy-900 text-white sticky top-0">
+                        <tr>
+                            <th class="p-2.5">No</th>
+                            <th class="p-2.5">Akun Debit & Kredit</th>
+                            <th class="p-2.5 text-right">Debit (Rp)</th>
+                            <th class="p-2.5 text-right">Kredit (Rp)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modal-journal-tbody" class="divide-y divide-navy-900/15 bg-cream-50">
+                        <tr><td colspan="4" class="p-4 text-center text-navy-800/60 italic">Belum ada transaksi tercatat.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-4 text-right">
+                <button onclick="closeJournalModal()" class="game-btn bg-teal-600 text-white font-bold text-sm px-5 py-2 rounded-xl border-2 border-navy-900 cursor-pointer">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT GAME ENGINE, AUDIO SYNTH, SVG ART & LOGIC      -->
+    <!-- ========================================================= -->
+    <script>
+        /* -----------------------------------------------------------
+         * 1. SOUND EFFECTS ENGINE (WEB AUDIO API - NO EXTERNAL FILES)
+         * ----------------------------------------------------------- */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type, duration, delay = 0, vol = 0.12) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        const SFX = {
+            click: () => playTone(520, 'sine', 0.08, 0, 0.1),
+            paper: () => {
+                playTone(320, 'triangle', 0.09, 0, 0.08);
+                playTone(480, 'triangle', 0.12, 0.06, 0.08);
+            },
+            success: () => {
+                playTone(523.25, 'triangle', 0.14, 0, 0.14);
+                playTone(659.25, 'triangle', 0.14, 0.1, 0.14);
+                playTone(783.99, 'triangle', 0.25, 0.2, 0.16);
+            },
+            error: () => {
+                playTone(240, 'sawtooth', 0.15, 0, 0.08);
+                playTone(190, 'sawtooth', 0.2, 0.12, 0.08);
+            },
+            win: () => {
+                const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+                notes.forEach((n, i) => playTone(n, 'triangle', 0.22, i * 0.13, 0.15));
+            }
+        };
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btn-sound-toggle');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) SFX.click();
+        }
+
+        /* -----------------------------------------------------------
+         * 2. CUSTOM CARTOON SVG MASCOTS (RAKA & NADYA)
+         * ----------------------------------------------------------- */
+        function getMascotSVG(character = 'raka', mood = 'happy') {
+            // Mouth path by mood
+            let mouth = '<path d="M43 58 Q50 65 57 58" stroke="#0F172A" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
+            let eyebrows = '';
+            if (mood === 'thinking') {
+                mouth = '<circle cx="52" cy="60" r="3" fill="#0F172A"/>';
+                eyebrows = '<path d="M37 41 L45 43 M55 40 L63 38" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>';
+            } else if (mood === 'celebrate') {
+                mouth = '<path d="M41 56 Q50 69 59 56 Z" fill="#EF4444" stroke="#0F172A" stroke-width="2"/>';
+            }
+
+            if (character === 'raka') {
+                return `
+                <svg viewBox="0 0 100 115" class="w-full h-full drop-shadow">
+                    <!-- Body / SMK Uniform -->
+                    <path d="M24 110 C24 82, 76 82, 76 110 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="3.5"/>
+                    <!-- Tie & Almamater Vest -->
+                    <path d="M26 110 L32 84 L44 88 L50 102 L56 88 L68 84 L74 110 Z" fill="#0F172A"/>
+                    <polygon points="47,85 53,85 52,104 48,104" fill="#0D9488"/>
+                    <!-- Head -->
+                    <circle cx="50" cy="48" r="24" fill="#FDE68A" stroke="#0F172A" stroke-width="3.5"/>
+                    <!-- Spiky Student Hair -->
+                    <path d="M26 44 C25 22, 75 22, 74 44 C68 32, 58 34, 50 29 C42 35, 32 32, 26 44 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
+                    ${eyebrows}
+                    <!-- Glasses & Eyes -->
+                    <rect x="34" y="43" width="13" height="10" rx="3" fill="#FFFFFF" fill-opacity="0.5" stroke="#0F172A" stroke-width="2.2"/>
+                    <rect x="53" y="43" width="13" height="10" rx="3" fill="#FFFFFF" fill-opacity="0.5" stroke="#0F172A" stroke-width="2.2"/>
+                    <line x1="47" y1="48" x2="53" y2="48" stroke="#0F172A" stroke-width="2.2"/>
+                    <circle cx="40.5" cy="48" r="2.3" fill="#0F172A"/>
+                    <circle cx="59.5" cy="48" r="2.3" fill="#0F172A"/>
+                    ${mouth}
+                    <!-- Clipboard -->
+                    <rect x="64" y="76" width="22" height="28" rx="3" fill="#F59E0B" stroke="#0F172A" stroke-width="2.5" transform="rotate(8 64 76)"/>
+                    <rect x="69" y="81" width="12" height="18" fill="#FFFFFF" transform="rotate(8 64 76)"/>
+                </svg>`;
+            } else {
+                // Nadya (Hijab SMK AKL Student with Teal Accent)
+                return `
+                <svg viewBox="0 0 100 115" class="w-full h-full drop-shadow">
+                    <!-- Hijab Outer -->
+                    <path d="M22 52 C22 20, 78 20, 78 52 C80 76, 74 96, 50 98 C26 96, 20 76, 22 52 Z" fill="#0D9488" stroke="#0F172A" stroke-width="3.5"/>
+                    <!-- Body / SMK Uniform -->
+                    <path d="M24 110 C24 85, 76 85, 76 110 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="3.5"/>
+                    <path d="M32 88 L50 102 L68 88 L74 110 L26 110 Z" fill="#1E293B"/>
+                    <!-- Face -->
+                    <circle cx="50" cy="49" r="21" fill="#FDE68A" stroke="#0F172A" stroke-width="3"/>
+                    ${eyebrows}
+                    <!-- Eyes & Blush -->
+                    <circle cx="42" cy="47" r="2.5" fill="#0F172A"/>
+                    <circle cx="58" cy="47" r="2.5" fill="#0F172A"/>
+                    <circle cx="37" cy="53" r="3" fill="#FCA5A5" opacity="0.7"/>
+                    <circle cx="63" cy="53" r="3" fill="#FCA5A5" opacity="0.7"/>
+                    ${mouth}
+                    <!-- Yellow Pin Accent -->
+                    <circle cx="67" cy="64" r="4" fill="#FBBF24" stroke="#0F172A" stroke-width="1.8"/>
+                    <!-- Accounting Tablet -->
+                    <rect x="14" y="78" width="24" height="26" rx="4" fill="#0F172A" stroke="#FBBF24" stroke-width="2" transform="rotate(-8 14 78)"/>
+                </svg>`;
+            }
+        }
+
+        /* -----------------------------------------------------------
+         * 3. GAME DATA: 5 STRICT LAUNDRY CERIA TRANSACTIONS
+         * ----------------------------------------------------------- */
+        const TRANSACTIONS = [
+            {
+                id: 1,
+                areaName: "Rak Deterjen & Perlengkapan",
+                shortName: "Rak Deterjen",
+                icon: "🧴",
+                docNo: "BM-01/XII",
+                title: "Bukti Pemakaian Perlengkapan Laundry",
+                statement: "Deterjen terpakai Rp1.000.000.",
+                adjType: "Pemakaian Perlengkapan",
+                debitAccount: "Beban Perlengkapan",
+                creditAccount: "Perlengkapan",
+                amount: 1000000,
+                mapPos: { left: "15%", top: "30%" },
+                hint: "Deterjen termasuk akun Perlengkapan. Karena sudah terpakai, muncul Beban Perlengkapan di Debit dan aset Perlengkapan berkurang di Kredit sebesar Rp1.000.000.",
+                explanation: "Pemakaian deterjen mengurangi nilai aset Perlengkapan (Kredit) dan diakui sebagai Beban Perlengkapan (Debit) sebesar Rp1.000.000.",
+                illustrationSVG: `
+                    <svg viewBox="0 0 260 95" class="w-56 h-20">
+                        <rect x="25" y="18" width="44" height="62" rx="8" fill="#14B8A6" stroke="#0F172A" stroke-width="3"/>
+                        <rect x="37" y="8" width="20" height="12" rx="3" fill="#FBBF24" stroke="#0F172A" stroke-width="2.5"/>
+                        <text x="47" y="55" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="11">SOAP</text>
+                        <path d="M85 48 L125 48" stroke="#0F172A" stroke-width="3" stroke-dasharray="5,4"/>
+                        <polygon points="125,42 137,48 125,54" fill="#F59E0B"/>
+                        <rect x="150" y="20" width="85" height="56" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+                        <text x="192" y="44" text-anchor="middle" fill="#0F172A" font-weight="bold" font-size="11">TERPAKAI</text>
+                        <text x="192" y="62" text-anchor="middle" fill="#0D9488" font-weight="800" font-size="12">Rp1.000.000</text>
+                    </svg>`
+            },
+            {
+                id: 2,
+                areaName: "Ruang Administrasi & Arsip",
+                shortName: "R. Administrasi",
+                icon: "🏢",
+                docNo: "BM-02/XII",
+                title: "Memo Penyesuaian Sewa Tempat Usaha",
+                statement: "Sewa dibayar di muka yang sudah menjadi beban Rp2.000.000.",
+                adjType: "Beban Dibayar di Muka",
+                debitAccount: "Beban Sewa",
+                creditAccount: "Sewa Dibayar di Muka",
+                amount: 2000000,
+                mapPos: { left: "82%", top: "30%" },
+                hint: "Bagian sewa dibayar di muka yang telah jatuh tempo berubah menjadi Beban Sewa (Debit) dan mengurangi aset Sewa Dibayar di Muka (Kredit) Rp2.000.000.",
+                explanation: "Karena dicatat sebagai aset (Sewa Dibayar di Muka), bagian yang telah dinikmati sebesar Rp2.000.000 dicatat ke Beban Sewa (Debit) dan Sewa Dibayar di Muka (Kredit).",
+                illustrationSVG: `
+                    <svg viewBox="0 0 260 95" class="w-56 h-20">
+                        <rect x="22" y="14" width="64" height="68" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+                        <line x1="32" y1="30" x2="74" y2="30" stroke="#0F172A" stroke-width="3"/>
+                        <line x1="32" y1="44" x2="68" y2="44" stroke="#64748B" stroke-width="2.5"/>
+                        <circle cx="68" cy="64" r="10" fill="#F59E0B" stroke="#0F172A" stroke-width="2"/>
+                        <path d="M98 48 L132 48" stroke="#0F172A" stroke-width="3"/>
+                        <polygon points="132,42 144,48 132,54" fill="#0D9488"/>
+                        <rect x="152" y="20" width="88" height="56" rx="10" fill="#FEF3C7" stroke="#0F172A" stroke-width="3"/>
+                        <text x="196" y="44" text-anchor="middle" fill="#0F172A" font-weight="bold" font-size="11">BEBAN SEWA</text>
+                        <text x="196" y="62" text-anchor="middle" fill="#D97706" font-weight="800" font-size="12">Rp2.000.000</text>
+                    </svg>`
+            },
+            {
+                id: 3,
+                areaName: "Area Mesin Cuci & Pengering",
+                shortName: "Mesin Cuci",
+                icon: "🧺",
+                docNo: "BM-03/XII",
+                title: "Memo Penyusutan Peralatan Mesin",
+                statement: "Penyusutan mesin Rp500.000.",
+                adjType: "Penyusutan Aset Tetap",
+                debitAccount: "Beban Penyusutan Mesin",
+                creditAccount: "Akumulasi Penyusutan Mesin",
+                amount: 500000,
+                mapPos: { left: "46%", top: "32%" },
+                hint: "Penyusutan aset tetap selalu mendebit Beban Penyusutan Mesin dan mengkredit akun kontra aset yaitu Akumulasi Penyusutan Mesin sebesar Rp500.000.",
+                explanation: "Penyusutan mesin dicatat dengan mendebit Beban Penyusutan Mesin dan mengkredit Akumulasi Penyusutan Mesin sebesar Rp500.000.",
+                illustrationSVG: `
+                    <svg viewBox="0 0 260 95" class="w-56 h-20">
+                        <rect x="26" y="12" width="58" height="72" rx="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+                        <circle cx="55" cy="52" r="18" fill="#0D9488" stroke="#0F172A" stroke-width="3"/>
+                        <circle cx="55" cy="52" r="10" fill="#BAE6FD"/>
+                        <path d="M98 48 L132 48" stroke="#0F172A" stroke-width="3"/>
+                        <polygon points="132,42 144,48 132,54" fill="#F59E0B"/>
+                        <rect x="152" y="20" width="88" height="56" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+                        <text x="196" y="44" text-anchor="middle" fill="#0F172A" font-weight="bold" font-size="11">PENYUSUTAN</text>
+                        <text x="196" y="62" text-anchor="middle" fill="#0D9488" font-weight="800" font-size="12">Rp500.000</text>
+                    </svg>`
+            },
+            {
+                id: 4,
+                areaName: "Meja Kasir & Layanan Pelanggan",
+                shortName: "Meja Kasir",
+                icon: "🧾",
+                docNo: "BM-04/XII",
+                title: "Nota Cucian Selesai Belum Ditagih",
+                statement: "Cucian selesai tetapi belum ditagih Rp1.500.000.",
+                adjType: "Pendapatan yang Masih Harus Diterima",
+                debitAccount: "Piutang Usaha",
+                creditAccount: "Pendapatan Jasa",
+                amount: 1500000,
+                mapPos: { left: "22%", top: "74%" },
+                hint: "Jasa cucian sudah selesai sehingga Pendapatan Jasa sudah diakui (Kredit), dan karena belum ditagih/diterima kas maka timbul Piutang Usaha (Debit) Rp1.500.000.",
+                explanation: "Jasa laundry yang telah selesai namun belum ditagih menimbulkan hak tagih berupa Piutang Usaha (Debit) dan menambah Pendapatan Jasa (Kredit) Rp1.500.000.",
+                illustrationSVG: `
+                    <svg viewBox="0 0 260 95" class="w-56 h-20">
+                        <rect x="24" y="16" width="62" height="64" rx="8" fill="#FBBF24" stroke="#0F172A" stroke-width="3"/>
+                        <text x="55" y="45" text-anchor="middle" fill="#0F172A" font-weight="800" font-size="11">NOTA</text>
+                        <text x="55" y="61" text-anchor="middle" fill="#0F172A" font-weight="bold" font-size="10">SELESAI</text>
+                        <path d="M98 48 L132 48" stroke="#0F172A" stroke-width="3"/>
+                        <polygon points="132,42 144,48 132,54" fill="#0D9488"/>
+                        <rect x="152" y="20" width="88" height="56" rx="10" fill="#E0F2FE" stroke="#0F172A" stroke-width="3"/>
+                        <text x="196" y="44" text-anchor="middle" fill="#0F172A" font-weight="bold" font-size="11">PIUTANG JASA</text>
+                        <text x="196" y="62" text-anchor="middle" fill="#0F766E" font-weight="800" font-size="12">Rp1.500.000</text>
+                    </svg>`
+            },
+            {
+                id: 5,
+                areaName: "Meja Kerja Staf & Absensi",
+                shortName: "Meja Kerja",
+                icon: "💼",
+                docNo: "BM-05/XII",
+                title: "Daftar Rekap Upah Karyawan Akhir Bulan",
+                statement: "Upah sudah menjadi beban tetapi belum dibayar Rp750.000.",
+                adjType: "Beban yang Masih Harus Dibayar",
+                debitAccount: "Beban Upah",
+                creditAccount: "Utang Upah",
+                amount: 750000,
+                mapPos: { left: "77%", top: "74%" },
+                hint: "Karyawan sudah bekerja sehingga timbul Beban Upah (Debit), namun karena belum dibayar maka muncul kewajiban Utang Upah (Kredit) sebesar Rp750.000.",
+                explanation: "Upah yang telah menjadi beban periode berjalan tetapi belum dibayarkan dicatat dengan mendebit Beban Upah dan mengkredit Utang Upah sebesar Rp750.000.",
+                illustrationSVG: `
+                    <svg viewBox="0 0 260 95" class="w-56 h-20">
+                        <rect x="24" y="16" width="62" height="64" rx="8" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+                        <text x="55" y="45" text-anchor="middle" fill="#FBBF24" font-weight="800" font-size="11">SLIP</text>
+                        <text x="55" y="61" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="10">UPAH</text>
+                        <path d="M98 48 L132 48" stroke="#0F172A" stroke-width="3"/>
+                        <polygon points="132,42 144,48 132,54" fill="#F59E0B"/>
+                        <rect x="152" y="20" width="88" height="56" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+                        <text x="196" y="44" text-anchor="middle" fill="#0F172A" font-weight="bold" font-size="11">UTANG UPAH</text>
+                        <text x="196" y="62" text-anchor="middle" fill="#D97706" font-weight="800" font-size="12">Rp750.000</text>
+                    </svg>`
+            }
+        ];
+
+        const ACCOUNT_OPTIONS = [
+            "Kas",
+            "Piutang Usaha",
+            "Perlengkapan",
+            "Sewa Dibayar di Muka",
+            "Mesin Laundry",
+            "Akumulasi Penyusutan Mesin",
+            "Utang Usaha",
+            "Utang Upah",
+            "Pendapatan Jasa",
+            "Beban Perlengkapan",
+            "Beban Sewa",
+            "Beban Penyusutan Mesin",
+            "Beban Upah"
+        ];
+
+        /* -----------------------------------------------------------
+         * 4. GAME STATE MANAGEMENT
+         * ----------------------------------------------------------- */
+        let gameState = {
+            playerName: "Staf Akuntansi",
+            score: 0,
+            completedIds: [],
+            activeTxId: null,
+            attemptsPerTx: {},
+            usedHintPerTx: {}
+        };
+
+        /* -----------------------------------------------------------
+         * 5. INITIALIZATION & UI HELPERS
+         * ----------------------------------------------------------- */
+        window.onload = function () {
+            // Render Intro Mascots
+            document.getElementById('intro-raka').innerHTML = getMascotSVG('raka', 'happy');
+            document.getElementById('intro-nadya').innerHTML = getMascotSVG('nadya', 'happy');
+
+            // Render Map Guide Mascot & Moving Avatar
+            document.getElementById('map-guide-mascot').innerHTML = getMascotSVG('raka', 'happy');
+            document.getElementById('map-mascot-avatar').innerHTML = getMascotSVG('nadya', 'happy');
+
+            // Populate Account Dropdowns
+            const debitSelect = document.getElementById('input-debit-account');
+            const creditSelect = document.getElementById('input-credit-account');
+            ACCOUNT_OPTIONS.forEach(acc => {
+                debitSelect.add(new Option(acc, acc));
+                creditSelect.add(new Option(acc, acc));
+            });
+
+            renderMapHotspots();
+        };
+
+        function switchScreen(screenId) {
+            ['screen-intro', 'screen-map', 'screen-lab', 'screen-complete'].forEach(id => {
+                document.getElementById(id).classList.add('screen-hidden');
+            });
+            document.getElementById(screenId).classList.remove('screen-hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function formatRupiah(num) {
+            return 'Rp' + Number(num).toLocaleString('id-ID');
+        }
+
+        function formatRupiahInput(el) {
+            const raw = el.value.replace(/\D/g, '');
+            if (!raw) {
+                el.value = '';
+                return;
+            }
+            el.value = Number(raw).toLocaleString('id-ID');
+        }
+
+        function parseAmount(str) {
+            const clean = String(str).replace(/\D/g, '');
+            return clean ? parseInt(clean, 10) : 0;
+        }
+
+        function updateHUD() {
+            const done = gameState.completedIds.length;
+            document.getElementById('hud-score').textContent = gameState.score;
+            document.getElementById('hud-progress-text').textContent = `${done} / 5`;
+            document.getElementById('hud-progress-bar').style.width = `${(done / 5) * 100}%`;
+            document.getElementById('journal-count-badge').textContent = done;
+            document.getElementById('mini-journal-count').textContent = done;
+
+            const levelEl = document.getElementById('hud-level');
+            if (done === 5) {
+                levelEl.textContent = "Lv.3 Misi Tuntas!";
+            } else if (!document.getElementById('screen-lab').classList.contains('screen-hidden')) {
+                levelEl.textContent = "Lv.2 Lab Jurnal";
+            } else {
+                levelEl.textContent = "Lv.1 Eksplorasi";
+            }
+
+            renderJournalTables();
+        }
+
+        /* -----------------------------------------------------------
+         * 6. SCREEN 1 -> SCREEN 2: START ADVENTURE
+         * ----------------------------------------------------------- */
+        function startAdventure() {
+            SFX.click();
+            const inputName = document.getElementById('player-name-input').value.trim();
+            gameState.playerName = inputName || "Staf Akuntansi";
+
+            document.getElementById('hud-stats').classList.remove('hidden');
+            document.getElementById('btn-open-journal-modal').classList.remove('hidden');
+            document.getElementById('map-player-greeting').textContent = `👤 Staf: ${gameState.playerName}`;
+
+            updateHUD();
+            renderMapHotspots();
+            switchScreen('screen-map');
+        }
+
+        /* -----------------------------------------------------------
+         * 7. SCREEN 2: INTERACTIVE 2D LAUNDRY MAP
+         * ----------------------------------------------------------- */
+        function renderMapHotspots() {
+            const container = document.getElementById('hotspots-container');
+            const bar = document.getElementById('area-cards-bar');
+            container.innerHTML = '';
+            bar.innerHTML = '';
+
+            TRANSACTIONS.forEach(tx => {
+                const isDone = gameState.completedIds.includes(tx.id);
+
+                // Floating Hotspot Pin on Map
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.style.left = tx.mapPos.left;
+                btn.style.top = tx.mapPos.top;
+                btn.onclick = () => exploreArea(tx.id);
+                btn.className = `absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group focus:outline-none ${isDone ? '' : 'anim-hotspot'}`;
+
+                btn.innerHTML = `
+                    <div class="px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl border-3 border-navy-900 font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg transition transform group-hover:scale-110 ${
+                        isDone
+                            ? 'bg-teal-500 text-white'
+                            : 'bg-amber-400 text-navy-900'
+                    }">
+                        <span>${isDone ? '✅' : '📄'}</span>
+                        <span class="hidden md:inline">${tx.shortName}</span>
+                        <span class="md:hidden">#${tx.id}</span>
+                    </div>
+                    <span class="mt-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-navy-900/90 text-white shadow">
+                        ${isDone ? 'Tercatat' : 'Periksa'}
+                    </span>
+                `;
+                container.appendChild(btn);
+
+                // Bottom Quick Card
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => exploreArea(tx.id);
+                card.className = `p-2.5 rounded-xl border-2 text-left transition flex items-center gap-2 cursor-pointer ${
+                    isDone
+                        ? 'bg-teal-900/60 border-teal-400 text-white'
+                        : 'bg-navy-800 hover:bg-navy-700 border-amber-400/70 text-cream-50'
+                }`;
+                card.innerHTML = `
+                    <span class="text-lg sm:text-xl">${isDone ? '✅' : tx.icon}</span>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-[11px] font-extrabold truncate ${isDone ? 'text-teal-300' : 'text-amber-400'}">
+                            #${tx.id} ${tx.shortName}
+                        </div>
+                        <div class="text-[10px] opacity-80 truncate">
+                            ${isDone ? 'Selesai Dijurnal' : 'Klik Periksa'}
+                        </div>
+                    </div>
+                `;
+                bar.appendChild(card);
+            });
+
+            // Show Complete CTA if all 5 done
+            const completeCta = document.getElementById('map-complete-cta');
+            if (gameState.completedIds.length === 5) {
+                completeCta.classList.remove('hidden');
+                document.getElementById('map-dialogue-text').innerHTML =
+                    `Luar biasa, <strong class="text-teal-700">${gameState.playerName}</strong>! Kelima dokumen transaksi Laundry Ceria sudah berhasil dicatat. Klik tombol hijau untuk melihat laporan akhir!`;
+            } else {
+                completeCta.classList.add('hidden');
+            }
+        }
+
+        function exploreArea(txId) {
+            const tx = TRANSACTIONS.find(t => t.id === txId);
+            if (!tx) return;
+
+            SFX.paper();
+
+            // Move Mascot Avatar to clicked area on map first
+            const avatar = document.getElementById('map-mascot-avatar');
+            avatar.style.left = tx.mapPos.left;
+            avatar.style.top = tx.mapPos.top;
+
+            document.getElementById('map-dialogue-text').innerHTML =
+                `Menuju <strong class="text-teal-700">${tx.areaName}</strong>... Membuka dokumen <strong>${tx.docNo}</strong>!`;
+
+            setTimeout(() => {
+                openTransactionLab(txId);
+            }, 480);
+        }
+
+        function returnToMap() {
+            SFX.click();
+            switchScreen('screen-map');
+            updateHUD();
+            renderMapHotspots();
+        }
+
+        /* -----------------------------------------------------------
+         * 8. SCREEN 3 & 4: DOCUMENT INSPECTION & JOURNAL LAB
+         * ----------------------------------------------------------- */
+        function openTransactionLab(txId) {
+            const tx = TRANSACTIONS.find(t => t.id === txId);
+            if (!tx) return;
+
+            gameState.activeTxId = txId;
+            const isAlreadyDone = gameState.completedIds.includes(txId);
+
+            // Populate Document Card
+            document.getElementById('lab-doc-badge').textContent = `Dokumen #${tx.id} dari 5`;
+            document.getElementById('doc-area-icon').textContent = tx.icon;
+            document.getElementById('doc-area-name').textContent = tx.areaName;
+            document.getElementById('doc-title').textContent = tx.title;
+            document.getElementById('doc-number').textContent = `No: ${tx.docNo}`;
+            document.getElementById('doc-transaction-text').textContent = `"${tx.statement}"`;
+            document.getElementById('doc-illustration-box').innerHTML = tx.illustrationSVG;
+
+            // Reset or Prefill Form
+            const form = document.getElementById('journal-entry-form');
+            const submitBtn = document.getElementById('btn-submit-journal');
+
+            if (isAlreadyDone) {
+                document.getElementById('input-adj-type').value = tx.adjType;
+                document.getElementById('input-debit-account').value = tx.debitAccount;
+                document.getElementById('input-debit-amount').value = tx.amount.toLocaleString('id-ID');
+                document.getElementById('input-credit-account').value = tx.creditAccount;
+                document.getElementById('input-credit-amount').value = tx.amount.toLocaleString('id-ID');
+
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+                submitBtn.innerHTML = '<span>✅ Transaksi Ini Sudah Tercatat</span>';
+
+                setLabMascot('nadya', 'celebrate', 'Sudah Selesai!',
+                    `Hebat! Transaksi <strong>${tx.docNo}</strong> sudah tercatat dengan benar di Jurnal Penyesuaian. Silakan kembali ke denah untuk mengecek area lainnya!`);
+            } else {
+                form.reset();
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+                submitBtn.innerHTML = '<span>✅ Catat ke Jurnal Penyesuaian</span>';
+
+                setLabMascot('nadya', 'happy', 'Analisis Bukti Transaksi',
+                    `Baca keterangan pada <strong>${tx.docNo}</strong> dengan teliti. Tentukan jenis penyesuaian, akun Debit, akun Kredit, serta nominal yang tepat!`);
+            }
+
+            switchScreen('screen-lab');
+            updateHUD();
+        }
+
+        function setLabMascot(character, mood, moodLabel, htmlMessage) {
+            document.getElementById('lab-mascot-avatar').innerHTML = getMascotSVG(character, mood);
+            document.getElementById('lab-mascot-name').textContent = character === 'raka' ? 'Raka' : 'Nadya';
+            document.getElementById('lab-mascot-mood').textContent = moodLabel;
+            document.getElementById('lab-mascot-message').innerHTML = htmlMessage;
+        }
+
+        function requestManualHint() {
+            const tx = TRANSACTIONS.find(t => t.id === gameState.activeTxId);
+            if (!tx) return;
+            SFX.click();
+            gameState.usedHintPerTx[tx.id] = true;
+            setLabMascot('raka', 'thinking', '💡 Petunjuk Akuntansi', tx.hint);
+        }
+
+        function submitJournalEntry(e) {
+            e.preventDefault();
+            const tx = TRANSACTIONS.find(t => t.id === gameState.activeTxId);
+            if (!tx || gameState.completedIds.includes(tx.id)) return;
+
+            const adjType = document.getElementById('input-adj-type').value;
+            const debitAcc = document.getElementById('input-debit-account').value;
+            const creditAcc = document.getElementById('input-credit-account').value;
+            const debitAmt = parseAmount(document.getElementById('input-debit-amount').value);
+            const creditAmt = parseAmount(document.getElementById('input-credit-amount').value);
+
+            gameState.attemptsPerTx[tx.id] = (gameState.attemptsPerTx[tx.id] || 0) + 1;
+
+            // Validation 1: Empty Fields
+            if (!adjType || !debitAcc || !creditAcc || !debitAmt || !creditAmt) {
+                SFX.error();
+                triggerFormShake();
+                setLabMascot('raka', 'thinking', 'Data Belum Lengkap',
+                    'Pastikan kamu sudah memilih <strong>Jenis Penyesuaian</strong>, <strong>Akun Debit</strong>, <strong>Akun Kredit</strong>, serta mengisi kedua kolom nominal rupiah!');
+                return;
+            }
+
+            // Validation 2: Balance Check
+            if (debitAmt !== creditAmt) {
+                SFX.error();
+                triggerFormShake();
+                setLabMascot('raka', 'thinking', '⚠️ Tidak Seimbang (Unbalanced)',
+                    `Nominal Debit (${formatRupiah(debitAmt)}) dan Kredit (${formatRupiah(creditAmt)}) harus sama besar (balance)!`);
+                return;
+            }
+
+            // Validation 3: Exact Transaction Accuracy Check
+            const isTypeRight = adjType === tx.adjType;
+            const isDebitRight = debitAcc === tx.debitAccount;
+            const isCreditRight = creditAcc === tx.creditAccount;
+            const isAmountRight = debitAmt === tx.amount && creditAmt === tx.amount;
+
+            if (isTypeRight && isDebitRight && isCreditRight && isAmountRight) {
+                // CORRECT!
+                SFX.success();
+                gameState.completedIds.push(tx.id);
+
+                // Award points (+20 if clean, +15 if hint/multiple tries)
+                const earned = (gameState.usedHintPerTx[tx.id] || gameState.attemptsPerTx[tx.id] > 2) ? 15 : 20;
+                gameState.score += earned;
+
+                updateHUD();
+
+                const submitBtn = document.getElementById('btn-submit-journal');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+                submitBtn.innerHTML = '<span>✅ Berhasil Dicatat!</span>';
+
+                if (gameState.completedIds.length === 5) {
+                    setLabMascot('nadya', 'celebrate', `🎉 +${earned} Poin! Semua Selesai!`,
+                        `Sempurna! Kelima transaksi Laundry Ceria telah berhasil kamu jurnal! Menyiapkan laporan akhir dan penghargaan...`);
+                    setTimeout(() => {
+                        showFinalReport();
+                    }, 1600);
+                } else {
+                    setLabMascot('nadya', 'celebrate', `🎉 Benar! +${earned} Poin`,
+                        `Tepat sekali! Ayat jurnal <strong>${tx.debitAccount}</strong> (D) dan <strong>${tx.creditAccount}</strong> (K) sebesar <strong>${formatRupiah(tx.amount)}</strong> sudah masuk ke Buku Jurnal. Mari kembali ke denah untuk mencari dokumen berikutnya!`);
+                    setTimeout(() => {
+                        returnToMap();
+                    }, 1900);
+                }
+            } else {
+                // WRONG ANSWER -> SPECIFIC CONSTRUCTIVE FEEDBACK
+                SFX.error();
+                triggerFormShake();
+
+                let feedbackMsg = '';
+                if (!isTypeRight) {
+                    feedbackMsg = `Jenis penyesuaian kurang tepat. Coba perhatikan kembali keterangan <em>"${tx.statement}"</em> termasuk kategori penyesuaian apa.`;
+                } else if (!isAmountRight) {
+                    feedbackMsg = `Jenis penyesuaian sudah benar, tetapi nominalnya belum sesuai dengan bukti transaksi (${formatRupiah(tx.amount)}).`;
+                } else if (!isDebitRight && !isCreditRight) {
+                    feedbackMsg = `Jenis penyesuaian dan nominal sudah tepat! Namun pasangan akun Debit dan Kredit belum sesuai. ${tx.hint}`;
+                } else if (!isDebitRight) {
+                    feedbackMsg = `Akun Kredit sudah benar (<strong>${creditAcc}</strong>), tetapi <strong>Akun Debit</strong> masih keliru. Ingat akun beban/piutang apa yang bertambah di Debit!`;
+                } else {
+                    feedbackMsg = `Akun Debit sudah benar (<strong>${debitAcc}</strong>), tetapi <strong>Akun Kredit</strong> masih keliru. Periksa akun aset/utang/pendapatan pasangannya!`;
+                }
+
+                setLabMascot('raka', 'thinking', '🤔 Coba Periksa Lagi', feedbackMsg);
+            }
+        }
+
+        function triggerFormShake() {
+            const card = document.getElementById('journal-form-card');
+            card.classList.remove('anim-shake');
+            void card.offsetWidth;
+            card.classList.add('anim-shake');
+        }
+
+        /* -----------------------------------------------------------
+         * 9. JOURNAL TABLES RENDERER (MINI & MODAL)
+         * ----------------------------------------------------------- */
+        function renderJournalTables() {
+            const miniList = document.getElementById('mini-journal-list');
+            const modalTbody = document.getElementById('modal-journal-tbody');
+
+            const completedTxs = TRANSACTIONS.filter(tx => gameState.completedIds.includes(tx.id));
+
+            if (completedTxs.length === 0) {
+                miniList.innerHTML = '<p class="italic text-cream-100/60">Belum ada ayat jurnal penyesuaian yang dicatat.</p>';
+                modalTbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-navy-800/60 italic">Belum ada transaksi tercatat.</td></tr>';
+                return;
+            }
+
+            miniList.innerHTML = completedTxs.map(tx => `
+                <div class="bg-navy-800 px-3 py-1.5 rounded-lg border border-teal-500/40 flex justify-between items-center">
+                    <span><strong class="text-teal-300">${tx.debitAccount}</strong> / <span class="text-amber-300">${tx.creditAccount}</span></span>
+                    <span class="font-bold text-white">${formatRupiah(tx.amount)}</span>
+                </div>
+            `).join('');
+
+            modalTbody.innerHTML = completedTxs.map((tx, idx) => `
+                <tr class="border-b border-navy-900/20">
+                    <td class="p-2.5 font-bold align-top">${idx + 1}</td>
+                    <td class="p-2.5">
+                        <div class="font-bold text-navy-900">${tx.debitAccount}</div>
+                        <div class="pl-6 font-semibold text-navy-800">${tx.creditAccount}</div>
+                        <div class="text-[11px] italic text-teal-700 mt-0.5">(${tx.statement})</div>
+                    </td>
+                    <td class="p-2.5 text-right font-bold align-top">${formatRupiah(tx.amount)}</td>
+                    <td class="p-2.5 text-right font-bold align-bottom">${formatRupiah(tx.amount)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function openJournalModal() {
+            SFX.click();
+            renderJournalTables();
+            document.getElementById('journal-modal').classList.remove('hidden');
+        }
+
+        function closeJournalModal() {
+            SFX.click();
+            document.getElementById('journal-modal').classList.add('hidden');
+        }
+
+        /* -----------------------------------------------------------
+         * 10. SCREEN 5: FINAL REPORT, BADGES & FIREWORKS/CONFETTI
+         * ----------------------------------------------------------- */
+        function showFinalReport() {
+            SFX.win();
+            switchScreen('screen-complete');
+            updateHUD();
+
+            document.getElementById('final-player-name').textContent = gameState.playerName;
+            document.getElementById('final-score-value').textContent = gameState.score;
+            document.getElementById('final-raka').innerHTML = getMascotSVG('raka', 'celebrate');
+            document.getElementById('final-nadya').innerHTML = getMascotSVG('nadya', 'celebrate');
+
+            // Rank Label
+            const rankEl = document.getElementById('final-rank-label');
+            if (gameState.score >= 95) {
+                rankEl.textContent = "🏆 Akuntan Muda Sempurna";
+            } else if (gameState.score >= 80) {
+                rankEl.textContent = "⭐ Staf Akuntansi Handal";
+            } else {
+                rankEl.textContent = "🎖️ Penjelajah Jurnal Ceria";
+            }
+
+            // Badges
+            const badges = [
+                { icon: "🔍", title: "Detektif Dokumen", desc: "Menemukan 5 bukti transaksi" },
+                { icon: "⚖️", title: "Master Balance", desc: "Debit & Kredit Rp5.750.000" }
+            ];
+            if (gameState.score >= 90) {
+                badges.push({ icon: "💎", title: "Teliti Tanpa Celah", desc: "Akurasi penjurnalan tinggi" });
+            } else {
+                badges.push({ icon: "🚀", title: "Pantang Menyerah", desc: "Menuntaskan seluruh misi" });
+            }
+
+            document.getElementById('final-badges-container').innerHTML = badges.map(b => `
+                <div class="bg-white text-navy-900 px-4 py-2.5 rounded-2xl border-3 border-amber-400 flex items-center gap-2.5 shadow-md">
+                    <span class="text-2xl">${b.icon}</span>
+                    <div class="text-left">
+                        <div class="font-display font-bold text-xs sm:text-sm leading-tight">${b.title}</div>
+                        <div class="text-[11px] text-navy-800/75">${b.desc}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Complete Journal Table
+            document.getElementById('final-journal-tbody').innerHTML = TRANSACTIONS.map(tx => `
+                <tr>
+                    <td class="p-3 border-r border-navy-900/15 font-semibold align-top whitespace-nowrap">31 Des</td>
+                    <td class="p-3 border-r border-navy-900/15">
+                        <div class="font-extrabold text-navy-900">${tx.debitAccount}</div>
+                        <div class="pl-6 font-bold text-teal-800">${tx.creditAccount}</div>
+                        <div class="text-[11px] italic text-navy-800/70 mt-0.5">(${tx.statement})</div>
+                    </td>
+                    <td class="p-3 border-r border-navy-900/15 text-center font-mono text-xs align-top">AJP-${tx.id}</td>
+                    <td class="p-3 border-r border-navy-900/15 text-right font-extrabold align-top">${formatRupiah(tx.amount)}</td>
+                    <td class="p-3 text-right font-extrabold align-bottom">${formatRupiah(tx.amount)}</td>
+                </tr>
+            `).join('');
+
+            // Explanations List
+            document.getElementById('final-explanations-list').innerHTML = TRANSACTIONS.map(tx => `
+                <div class="bg-cream-50 border-2 border-navy-900 rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-extrabold text-teal-700">${tx.icon} Transaksi #${tx.id} • ${tx.adjType}</span>
+                        <span class="text-xs font-bold bg-amber-200 text-navy-900 px-2 py-0.5 rounded-md">${formatRupiah(tx.amount)}</span>
+                    </div>
+                    <p class="text-xs font-bold text-navy-900 mb-1">"${tx.statement}"</p>
+                    <p class="text-xs text-navy-800/85 leading-relaxed">${tx.explanation}</p>
+                </div>
+            `).join('');
+
+            startCelebrationFX();
+        }
+
+        function resetGame() {
+            SFX.click();
+            stopCelebrationFX();
+            gameState = {
+                playerName: gameState.playerName,
+                score: 0,
+                completedIds: [],
+                activeTxId: null,
+                attemptsPerTx: {},
+                usedHintPerTx: {}
+            };
+            document.getElementById('map-mascot-avatar').style.left = '50%';
+            document.getElementById('map-mascot-avatar').style.top = '62%';
+            updateHUD();
+            renderMapHotspots();
+            switchScreen('screen-map');
+        }
+
+        /* -----------------------------------------------------------
+         * 11. CONFETTI & FIREWORKS CANVAS ANIMATION
+         * ----------------------------------------------------------- */
+        let fxAnimId = null;
+        let particles = [];
+
+        function startCelebrationFX() {
+            const canvas = document.getElementById('celebration-canvas');
+            canvas.classList.remove('hidden');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            particles = [];
+            const colors = ['#FBBF24', '#14B8A6', '#F59E0B', '#38BDF8', '#F43F5E', '#FFFFFF'];
+
+            // Spawn Confetti
+            for (let i = 0; i < 110; i++) {
+                particles.push({
+                    type: 'confetti',
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 6,
+                    h: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 2.5,
+                    vy: Math.random() * 3 + 2,
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 8
+                });
+            }
+
+            // Spawn Firework Bursts
+            function spawnFirework() {
+                const cx = Math.random() * (canvas.width * 0.7) + canvas.width * 0.15;
+                const cy = Math.random() * (canvas.height * 0.45) + 60;
+                const col = colors[Math.floor(Math.random() * colors.length)];
+                for (let i = 0; i < 32; i++) {
+                    const angle = (Math.PI * 2 * i) / 32;
+                    const speed = Math.random() * 4 + 2;
+                    particles.push({
+                        type: 'spark',
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        alpha: 1,
+                        color: col,
+                        radius: Math.random() * 3 + 2
+                    });
+                }
+            }
+
+            spawnFirework();
+            let frameCount = 0;
+
+            function loop() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                frameCount++;
+                if (frameCount % 55 === 0 && frameCount < 350) {
+                    spawnFirework();
+                }
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    if (p.type === 'confetti') {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.rot += p.vRot;
+                        if (p.y > canvas.height) {
+                            p.y = -15;
+                            p.x = Math.random() * canvas.width;
+                        }
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rot * Math.PI) / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                        ctx.restore();
+                    } else if (p.type === 'spark') {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += 0.06;
+                        p.alpha -= 0.018;
+                        if (p.alpha <= 0) {
+                            particles.splice(i, 1);
+                            continue;
+                        }
+                        ctx.save();
+                        ctx.globalAlpha = p.alpha;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                        ctx.fillStyle = p.color;
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+
+                fxAnimId = requestAnimationFrame(loop);
+            }
+
+            loop();
+        }
+
+        function stopCelebrationFX() {
+            if (fxAnimId) cancelAnimationFrame(fxAnimId);
+            const canvas = document.getElementById('celebration-canvas');
+            canvas.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
